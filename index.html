@@ -166,6 +166,10 @@
       .auth-msg.show{display:block}
       .auth-msg.err{display:block;color:var(--red-dark);background:rgba(179,64,42,.10);border:1px solid rgba(179,64,42,.35)}
       .auth-msg.ok{display:block;color:var(--green);background:rgba(46,125,79,.10);border:1px solid rgba(46,125,79,.35)}
+      .admin-hint{display:none;font-weight:700;font-size:.85rem;line-height:1.4;color:var(--green);margin:6px 0 0}
+      .admin-hint.show{display:block}
+      .admin-badge{display:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:800;color:var(--green)}
+      .admin-badge.show{display:inline-block}
       .auth-link{appearance:none;background:none;border:none;color:var(--blue);font-weight:700;font-family:inherit;font-size:.92rem;cursor:pointer;text-decoration:underline;padding:8px 10px;min-height:44px}
       .auth-divider{display:flex;align-items:center;gap:10px;color:var(--ink-soft);font-weight:700;font-size:.78rem;letter-spacing:.08em;margin:16px 0 12px}
       .auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -459,6 +463,7 @@
                 <div class="auth-field">
                   <label class="auth-lab" for="regEmail">Email</label>
                   <input class="auth-input" id="regEmail" type="email" autocomplete="email" placeholder="nome@esempio.it" />
+                  <p class="admin-hint" id="regAdminHint">Questo è l'indirizzo dell'amministratore: l'account verrà riconosciuto come amministratore.</p>
                 </div>
                 <div class="auth-field">
                   <label class="auth-lab" for="regPassword">Password</label>
@@ -475,6 +480,7 @@
                 <div class="auth-field">
                   <label class="auth-lab" for="loginEmail">Email</label>
                   <input class="auth-input" id="loginEmail" type="email" autocomplete="email" placeholder="nome@esempio.it" />
+                  <p class="admin-hint" id="loginAdminHint">Questo è l'indirizzo dell'amministratore: entrerai come amministratore.</p>
                 </div>
                 <div class="auth-field">
                   <label class="auth-lab" for="loginPassword">Password</label>
@@ -523,7 +529,7 @@
           <div class="logo">Scacchio!</div>
           <p class="menu-tag">Scacchi con una mossa in più.</p>
           <button class="player-chip-btn" type="button" id="btnEditNameMenu" aria-label="Cambia il tuo nickname">
-            <span class="p-name" id="menuPlayerName">Giocatore</span><span class="p-tag" id="menuPlayerTag"></span>
+            <span class="p-name" id="menuPlayerName">Giocatore</span><span class="p-tag" id="menuPlayerTag"></span><span class="admin-badge" id="menuAdminBadge">Amministratore</span>
           </button>
           <div class="guest-banner" id="guestBanner">
             <span>Sei <b>ospite</b>: solo allenamento contro il Bot.</span>
@@ -2219,13 +2225,16 @@
       if (typeof isGuest==="function"){
         var gb = document.getElementById("guestBanner");
         if (gb) gb.classList.toggle("show", isGuest());
+        var mab = document.getElementById("menuAdminBadge");
+        if (mab) mab.classList.toggle("show", typeof isAdmin==="function" && isAdmin());
+        var adminSfx = (typeof isAdmin==="function" && isAdmin()) ? " · Amministratore" : "";
         var accTxtS = "";
         if (isAccount() && typeof accountCache!=="undefined" && accountCache){
           if (typeof accountCache.loginCount==="number") accTxtS += " · Accessi: " + accountCache.loginCount;
           if (accountCache.lastLoginAt) accTxtS += " · Ultimo accesso: " + formatAccessDate(accountCache.lastLoginAt);
         }
         setText("settingsAccountInfo", isAccount()
-          ? "Account: " + ((typeof accountCache!=="undefined" && accountCache && accountCache.email) ? accountCache.email : "accesso con email e password") + accTxtS
+          ? "Account: " + ((typeof accountCache!=="undefined" && accountCache && accountCache.email) ? accountCache.email : "accesso con email e password") + adminSfx + accTxtS
           : (isGuest() ? "Ospite: solo allenamento" : ""));
         var baa = document.getElementById("btnAuthAction");
         if (baa) baa.textContent = isAccount() ? "Esci dall'account" : "Crea account / Accedi";
@@ -2264,13 +2273,14 @@
         if (fillEl) fillEl.style.width = "100%";
       }
       if (typeof isGuest==="function"){
+        var adminSfxP = (typeof isAdmin==="function" && isAdmin()) ? " · Amministratore" : "";
         var accTxtP = "";
         if (isAccount() && typeof accountCache!=="undefined" && accountCache){
           if (typeof accountCache.loginCount==="number") accTxtP += " · Accessi: " + accountCache.loginCount;
           if (accountCache.lastLoginAt) accTxtP += " · Ultimo accesso: " + formatAccessDate(accountCache.lastLoginAt);
         }
         var accTxt = isAccount()
-          ? "Account: " + ((typeof accountCache!=="undefined" && accountCache && accountCache.email) ? accountCache.email : "accesso con email e password") + accTxtP
+          ? "Account: " + ((typeof accountCache!=="undefined" && accountCache && accountCache.email) ? accountCache.email : "accesso con email e password") + adminSfxP + accTxtP
           : (isGuest() ? "Ospite: solo allenamento" : "");
         setText("progAccountLine", accTxt);
         setText("profAccountInfo", accTxt || "Account");
@@ -3658,6 +3668,31 @@
     if (!authSession || (authSession.mode!=="account" && authSession.mode!=="guest")) authSession = null;
     var accountCache = store.get("scacchio.account");
     if (!accountCache || typeof accountCache!=="object") accountCache = {};
+    var ADMIN_EMAIL = "peppevolpe@outlook.com";
+    function isAdminEmail(e){
+      return !!e && String(e).trim().toLowerCase()===ADMIN_EMAIL;
+    }
+    function isAdmin(){
+      if (!isAccount()) return false;
+      var em = "";
+      try {
+        if (window.firebase && firebase.auth){ var u = firebase.auth().currentUser; if (u && u.email) em = u.email; }
+      } catch(e){}
+      if (!em && accountCache && accountCache.email) em = accountCache.email;
+      if (isAdminEmail(em)) return true;
+      return !!(accountCache && accountCache.role==="admin" && isAdminEmail(accountCache.email));
+    }
+    function syncAdminHint(inputId, hintId){
+      var inp = document.getElementById(inputId);
+      var hint = document.getElementById(hintId);
+      if (!inp || !hint) return;
+      var upd = function(){ hint.classList.toggle("show", isAdminEmail(inp.value)); };
+      inp.addEventListener("input", upd);
+      inp.addEventListener("change", upd);
+      upd();
+    }
+    syncAdminHint("regEmail", "regAdminHint");
+    syncAdminHint("loginEmail", "loginAdminHint");
     function isGuest(){ return !!authSession && authSession.mode==="guest"; }
     function isAccount(){ return !!authSession && authSession.mode==="account"; }
     function formatAccessDate(ts){
@@ -3678,6 +3713,7 @@
         var now = Date.now();
         var data = { lastLoginAt: now, loginCount: count };
         if (user.email) data.email = user.email;
+        if (isAdminEmail(user.email)) data.role = "admin";
         if (accountCache.username) data.username = accountCache.username;
         else if (v.username) data.username = v.username;
         if (typeof accountCache.newsletter==="boolean") data.newsletter = accountCache.newsletter;
@@ -3800,14 +3836,15 @@
         username: username || accountCache.username || "",
         newsletter: typeof newsletter==="boolean" ? newsletter : !!accountCache.newsletter,
         lastLoginAt: accountCache.lastLoginAt || null,
-        loginCount: accountCache.loginCount || null
+        loginCount: accountCache.loginCount || null,
+        role: isAdminEmail(user && user.email ? user.email : accountCache.email) ? "admin" : ""
       };
       store.set("scacchio.account", accountCache);
       authSession = { mode:"account" };
       saveAuthSession();
       recordAccess(user);
       renderProfile();
-      toast("Benvenuto, " + playerName() + "!");
+      toast(isAdmin() ? "Accesso amministratore: benvenuto, " + playerName() + "!" : "Benvenuto, " + playerName() + "!");
       enterApp();
     }
     function profileDb(){
@@ -3839,7 +3876,9 @@
         if (user && user.updateProfile) jobs.push(user.updateProfile({ displayName: username }).catch(function(){}));
         var db = profileDb();
         if (user && db){
-          try { jobs.push(db.ref("users/" + user.uid).set({ username: username, email: email, newsletter: news, createdAt: Date.now() }).catch(function(){})); } catch(e2){}
+          var profData = { username: username, email: email, newsletter: news, createdAt: Date.now() };
+          if (isAdminEmail(email)) profData.role = "admin";
+          try { jobs.push(db.ref("users/" + user.uid).set(profData).catch(function(){})); } catch(e2){}
         }
         return Promise.all(jobs).then(function(){ return user; });
       }).then(function(user){
@@ -4060,6 +4099,14 @@
                 decided = true;
                 if (unsub) unsub();
                 fb.uid = u.uid; fb.ready = true;
+                if (u.email && accountCache.email!==u.email){
+                  accountCache.email = u.email;
+                  accountCache.role = isAdminEmail(u.email) ? "admin" : "";
+                  store.set("scacchio.account", accountCache);
+                } else if (isAdminEmail(u.email) && accountCache.role!=="admin"){
+                  accountCache.role = "admin";
+                  store.set("scacchio.account", accountCache);
+                }
                 var uname = u.displayName || (accountCache.email===u.email ? accountCache.username : "") || "";
                 if (uname) applyUsername(uname);
                 loadAccessInfo(u);
