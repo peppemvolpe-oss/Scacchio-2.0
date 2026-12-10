@@ -489,25 +489,7 @@
 
               <div class="auth-divider"><span>OPPURE</span></div>
               <button class="btn block" type="button" id="btnGuest">Entra come ospite</button>
-              <p class="auth-note">Da ospite: solo allenamento contro il Bot. Per l'online serve un account con email verificata.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="screen" id="screen-verify">
-        <div class="auth-scroll">
-          <div class="menu-col auth-col">
-            <div class="logo auth-logo">Scacchio!</div>
-            <div class="card welcome-card">
-              <h2>Verifica la tua email</h2>
-              <p style="margin-top:10px">Per giocare online devi prima confermare il tuo indirizzo email. Ti abbiamo mandato un'email di verifica a <b id="verifyEmail"></b>: apri il messaggio e tocca il link di conferma.</p>
-              <p style="margin-top:8px">Fatto? Tocca «Ho già verificato, ricontrolla». Se l'email non arriva, controlla anche la cartella spam oppure te la rimandiamo.</p>
-              <p style="margin-top:8px">Nel frattempo il gioco in locale e contro il Bot funziona già.</p>
-              <p class="auth-msg" id="verifyMsg" role="alert"></p>
-              <button class="btn primary big block" type="button" id="btnRecheckVerify">Ho già verificato, ricontrolla</button>
-              <button class="btn block" type="button" id="btnResendVerify" style="margin-top:8px">Reinvia email di verifica</button>
-              <button class="btn block" type="button" id="btnVerifyLater" style="margin-top:8px">Gioca in locale</button>
+              <p class="auth-note">Da ospite: solo allenamento contro il Bot. Per l'online serve un account con email e password.</p>
             </div>
           </div>
         </div>
@@ -1004,11 +986,13 @@
             <li><b>Commenti</b> che scrivi nella sezione Commenti del gioco.</li>
             <li><b>Messaggi in chat</b> che invii nelle stanze online.</li>
             <li><b>Preferenza sulle novità via email:</b> se hai scelto di riceverle oppure no.</li>
+            <li><b>Ultimo accesso e numero di accessi:</b> data e ora dell'ultimo accesso e conteggio di quante volte hai fatto l'accesso con il tuo account.</li>
             <li><b>Identificativo tecnico dell'account (UID)</b> creato da Firebase, necessario per collegare profilo, partite e commenti al tuo account.</li>
           </ul>
           <h4>3. Perché usiamo questi dati</h4>
           <ul>
             <li>Creare e gestire il tuo account e farti accedere.</li>
+            <li>Tenere traccia degli accessi al tuo account: ultimo accesso e numero di accessi.</li>
             <li>Farti giocare online: creare o raggiungere una stanza, sincronizzare le mosse in tempo reale e far funzionare la chat della stanza.</li>
             <li>Salvare progressi, statistiche e commenti collegati al tuo gioco.</li>
             <li>Inviarti le novità di SCACCHIO! via email <b>solo se hai spuntato l'apposita casella</b> in fase di registrazione. Senza quella scelta, nessuna email di novità.</li>
@@ -1024,6 +1008,7 @@
             <li><b>Partite, stanze e messaggi in chat:</b> per il tempo necessario a far svolgere le partite online e a gestire le stanze; vengono rimossi quando elimini l'account, nei limiti indicati al punto 8.</li>
             <li><b>Commenti:</b> finché non li elimini tu o finché non elimini l'account.</li>
             <li><b>Preferenza sulle novità:</b> finché non elimini l'account.</li>
+            <li><b>Ultimo accesso e numero di accessi:</b> finché il tuo account resta attivo; vengono eliminati quando elimini l'account.</li>
             <li><b>Dati solo sul dispositivo:</b> finché non li cancelli dal gioco (Impostazioni) o dal browser.</li>
           </ul>
           <h4>6. A chi vengono comunicati</h4>
@@ -1058,7 +1043,7 @@
           <p>Stai per cancellare <b>in modo definitivo</b> il tuo account SCACCHIO! e i tuoi dati. Verranno eliminati:</p>
           <ul>
             <li>il tuo account di accesso (email e password) da Firebase Authentication;</li>
-            <li>il tuo profilo nel database (username, email e preferenza novità);</li>
+            <li>il tuo profilo nel database (username, email, preferenza novità, ultimo accesso e numero di accessi);</li>
             <li>i tuoi commenti;</li>
             <li>le tue stanze online e i tuoi messaggi in chat, dove possibile;</li>
             <li>i dati dell'account salvati su questo dispositivo.</li>
@@ -2234,10 +2219,13 @@
       if (typeof isGuest==="function"){
         var gb = document.getElementById("guestBanner");
         if (gb) gb.classList.toggle("show", isGuest());
-        var verTxtS = "";
-        if (isAccount() && typeof emailIsVerified==="function") verTxtS = emailIsVerified() ? " · Email verificata" : " · Email da verificare: online bloccato";
+        var accTxtS = "";
+        if (isAccount() && typeof accountCache!=="undefined" && accountCache){
+          if (typeof accountCache.loginCount==="number") accTxtS += " · Accessi: " + accountCache.loginCount;
+          if (accountCache.lastLoginAt) accTxtS += " · Ultimo accesso: " + formatAccessDate(accountCache.lastLoginAt);
+        }
         setText("settingsAccountInfo", isAccount()
-          ? "Account: " + ((typeof accountCache!=="undefined" && accountCache && accountCache.email) ? accountCache.email : "accesso con email e password") + verTxtS
+          ? "Account: " + ((typeof accountCache!=="undefined" && accountCache && accountCache.email) ? accountCache.email : "accesso con email e password") + accTxtS
           : (isGuest() ? "Ospite: solo allenamento" : ""));
         var baa = document.getElementById("btnAuthAction");
         if (baa) baa.textContent = isAccount() ? "Esci dall'account" : "Crea account / Accedi";
@@ -2276,10 +2264,13 @@
         if (fillEl) fillEl.style.width = "100%";
       }
       if (typeof isGuest==="function"){
-        var verTxtP = "";
-        if (isAccount() && typeof emailIsVerified==="function") verTxtP = emailIsVerified() ? " · Email verificata" : " · Email da verificare: online bloccato";
+        var accTxtP = "";
+        if (isAccount() && typeof accountCache!=="undefined" && accountCache){
+          if (typeof accountCache.loginCount==="number") accTxtP += " · Accessi: " + accountCache.loginCount;
+          if (accountCache.lastLoginAt) accTxtP += " · Ultimo accesso: " + formatAccessDate(accountCache.lastLoginAt);
+        }
         var accTxt = isAccount()
-          ? "Account: " + ((typeof accountCache!=="undefined" && accountCache && accountCache.email) ? accountCache.email : "accesso con email e password") + verTxtP
+          ? "Account: " + ((typeof accountCache!=="undefined" && accountCache && accountCache.email) ? accountCache.email : "accesso con email e password") + accTxtP
           : (isGuest() ? "Ospite: solo allenamento" : "");
         setText("progAccountLine", accTxt);
         setText("profAccountInfo", accTxt || "Account");
@@ -2540,7 +2531,7 @@
       toast("Partita resettata.");
     }
 
-    var screenMap = { auth:"screen-auth", verify:"screen-verify", welcome:"screen-welcome", menu:"screen-menu", setup:"screen-setup", game:"screen-game", challenges:"screen-challenges", progress:"screen-progress", analysis:"screen-analysis", comments:"screen-comments" };
+    var screenMap = { auth:"screen-auth", welcome:"screen-welcome", menu:"screen-menu", setup:"screen-setup", game:"screen-game", challenges:"screen-challenges", progress:"screen-progress", analysis:"screen-analysis", comments:"screen-comments" };
     var currentScreen = "menu";
     function showScreen(name){
       if (!screenMap[name]) name = "menu";
@@ -2566,9 +2557,6 @@
           toast("Da ospite puoi solo allenarti contro il Bot.");
           if (typeof setAuthTab==="function") setAuthTab("register");
           showScreen("auth");
-          return;
-        }
-        if (target==="challenges" && typeof requireVerifiedOnline==="function" && !requireVerifiedOnline()){
           return;
         }
         showScreen(target);
@@ -3370,7 +3358,6 @@
         showScreen("auth");
         return;
       }
-      if (typeof requireVerifiedOnline==="function" && !requireVerifiedOnline()) return;
       fbInit(function(ok){
         if (!ok){ toast("Servizio online non raggiungibile: controlla la connessione e riprova. Il gioco offline funziona lo stesso."); return; }
         onlineLeave();
@@ -3412,7 +3399,6 @@
         showScreen("auth");
         return;
       }
-      if (typeof requireVerifiedOnline==="function" && !requireVerifiedOnline()) return;
       var inp = document.getElementById("onlineCodeIn");
       var code = inp ? inp.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "") : "";
       if (code.length !== 6){ toast("Inserisci il codice stanza di 6 caratteri."); return; }
@@ -3674,65 +3660,50 @@
     if (!accountCache || typeof accountCache!=="object") accountCache = {};
     function isGuest(){ return !!authSession && authSession.mode==="guest"; }
     function isAccount(){ return !!authSession && authSession.mode==="account"; }
-    var emailVerified = null;
-    function currentFbUser(){
-      try { if (ensureFbApp() && firebase.auth) return firebase.auth().currentUser || null; } catch(e){}
-      return null;
+    function formatAccessDate(ts){
+      if (!ts) return "";
+      var d = new Date(ts);
+      return d.toLocaleDateString("it-IT") + " · " + d.toLocaleTimeString("it-IT", { hour:"2-digit", minute:"2-digit" });
     }
-    function emailIsVerified(){
-      if (!isAccount()) return true;
-      var u = currentFbUser();
-      if (u) return !!u.emailVerified;
-      return emailVerified === true;
+    function recordAccess(user){
+      if (!user || !user.uid) return;
+      var db = profileDb();
+      if (!db) return;
+      var ref = null;
+      try { ref = db.ref("users/" + user.uid); } catch(e){ return; }
+      if (!ref) return;
+      ref.once("value").then(function(snap){
+        var v = snap.val() || {};
+        var count = (typeof v.loginCount==="number" ? v.loginCount : 0) + 1;
+        var now = Date.now();
+        var data = { lastLoginAt: now, loginCount: count };
+        if (user.email) data.email = user.email;
+        if (accountCache.username) data.username = accountCache.username;
+        else if (v.username) data.username = v.username;
+        if (typeof accountCache.newsletter==="boolean") data.newsletter = accountCache.newsletter;
+        if (!v.createdAt) data.createdAt = now;
+        accountCache.lastLoginAt = now;
+        accountCache.loginCount = count;
+        store.set("scacchio.account", accountCache);
+        renderProfile();
+        return ref.update(data);
+      }).catch(function(){});
     }
-    function showVerifyScreen(){
-      var u = currentFbUser();
-      var em = (u && u.email) || (accountCache && accountCache.email) || "";
-      var n = document.getElementById("verifyEmail");
-      if (n) n.textContent = em;
-      authMsg("verifyMsg", "");
-      showScreen("verify");
-    }
-    function requireVerifiedOnline(){
-      if (emailIsVerified()) return true;
-      showVerifyScreen();
-      return false;
-    }
-    var btnResendVerify = document.getElementById("btnResendVerify");
-    if (btnResendVerify) btnResendVerify.addEventListener("click", function(){
-      var u = currentFbUser();
-      if (!u || !u.sendEmailVerification){ authMsg("verifyMsg", "Servizio di accesso non raggiungibile: controlla la connessione e riprova."); return; }
-      btnResendVerify.disabled = true;
-      u.sendEmailVerification().then(function(){
-        btnResendVerify.disabled = false;
-        authMsg("verifyMsg", "Email di verifica inviata a " + (u.email || "") + ": controlla la casella e tocca il link di conferma.", true);
-      }).catch(function(err){
-        btnResendVerify.disabled = false;
-        authMsg("verifyMsg", authErrorText(err));
-      });
-    });
-    var btnRecheckVerify = document.getElementById("btnRecheckVerify");
-    if (btnRecheckVerify) btnRecheckVerify.addEventListener("click", function(){
-      var u = currentFbUser();
-      if (!u || !u.reload){ authMsg("verifyMsg", "Servizio di accesso non raggiungibile: controlla la connessione e riprova."); return; }
-      btnRecheckVerify.disabled = true;
-      u.reload().then(function(){
-        btnRecheckVerify.disabled = false;
-        emailVerified = !!u.emailVerified;
-        if (emailVerified){
+    function loadAccessInfo(user){
+      if (!user || !user.uid) return;
+      var db = profileDb();
+      if (!db) return;
+      try {
+        db.ref("users/" + user.uid).once("value").then(function(snap){
+          var v = snap.val() || {};
+          if (typeof v.loginCount==="number") accountCache.loginCount = v.loginCount;
+          if (typeof v.lastLoginAt==="number") accountCache.lastLoginAt = v.lastLoginAt;
+          if (v.username && !accountCache.username) accountCache.username = v.username;
+          store.set("scacchio.account", accountCache);
           renderProfile();
-          toast("Email verificata! Ora puoi giocare online.");
-          enterApp();
-        } else {
-          authMsg("verifyMsg", "Non risulta ancora verificata: apri il link nell'email che ti abbiamo mandato, poi ricontrolla.");
-        }
-      }).catch(function(err){
-        btnRecheckVerify.disabled = false;
-        authMsg("verifyMsg", authErrorText(err));
-      });
-    });
-    var btnVerifyLater = document.getElementById("btnVerifyLater");
-    if (btnVerifyLater) btnVerifyLater.addEventListener("click", function(){ enterApp(); });
+        }).catch(function(){});
+      } catch(e){}
+    }
     function saveAuthSession(){
       if (authSession) store.set("scacchio.session", authSession);
       else store.del("scacchio.session");
@@ -3823,16 +3794,18 @@
     }
     function finishAccountLogin(user, username, newsletter){
       if (user){ fb.uid = user.uid; fb.ready = true; }
-      if (user && typeof user.emailVerified==="boolean") emailVerified = user.emailVerified;
       if (username) applyUsername(username);
       accountCache = {
         email: user && user.email ? user.email : (accountCache.email || ""),
         username: username || accountCache.username || "",
-        newsletter: typeof newsletter==="boolean" ? newsletter : !!accountCache.newsletter
+        newsletter: typeof newsletter==="boolean" ? newsletter : !!accountCache.newsletter,
+        lastLoginAt: accountCache.lastLoginAt || null,
+        loginCount: accountCache.loginCount || null
       };
       store.set("scacchio.account", accountCache);
       authSession = { mode:"account" };
       saveAuthSession();
+      recordAccess(user);
       renderProfile();
       toast("Benvenuto, " + playerName() + "!");
       enterApp();
@@ -3864,7 +3837,6 @@
         var user = cred.user;
         var jobs = [];
         if (user && user.updateProfile) jobs.push(user.updateProfile({ displayName: username }).catch(function(){}));
-        if (user && user.sendEmailVerification) jobs.push(user.sendEmailVerification().catch(function(){}));
         var db = profileDb();
         if (user && db){
           try { jobs.push(db.ref("users/" + user.uid).set({ username: username, email: email, newsletter: news, createdAt: Date.now() }).catch(function(){})); } catch(e2){}
@@ -3873,7 +3845,6 @@
       }).then(function(user){
         btn.disabled = false; btn.textContent = "Crea il mio account";
         finishAccountLogin(user, username, news);
-        showVerifyScreen();
       }).catch(function(err){
         btn.disabled = false; btn.textContent = "Crea il mio account";
         authMsg("regMsg", authErrorText(err));
@@ -3896,7 +3867,6 @@
         var user = cred.user;
         var uname = (user && user.displayName) || (accountCache.email===email ? accountCache.username : "") || "";
         finishAccountLogin(user, uname, undefined);
-        if (!emailIsVerified()) showVerifyScreen();
       }).catch(function(err){
         btn.disabled = false; btn.textContent = "Entra";
         authMsg("loginMsg", authErrorText(err));
@@ -3938,7 +3908,6 @@
       if (isAccount()){
         authSession = null;
         saveAuthSession();
-        emailVerified = null;
         onlineLeave();
         if (ensureFbApp() && firebase.auth) firebase.auth().signOut().catch(function(){});
         setAuthTab("login");
@@ -4087,19 +4056,14 @@
             unsub = auth.onAuthStateChanged(function(u){
               if (decided) return;
               if (u && !u.isAnonymous){
-                var proceed = function(){
-                  if (decided) return;
-                  decided = true;
-                  if (unsub) unsub();
-                  fb.uid = u.uid; fb.ready = true;
-                  emailVerified = !!u.emailVerified;
-                  var uname = u.displayName || (accountCache.email===u.email ? accountCache.username : "") || "";
-                  if (uname) applyUsername(uname);
-                  if (emailVerified) enterApp();
-                  else showVerifyScreen();
-                };
-                if (u.reload) u.reload().then(proceed, proceed);
-                else proceed();
+                if (decided) return;
+                decided = true;
+                if (unsub) unsub();
+                fb.uid = u.uid; fb.ready = true;
+                var uname = u.displayName || (accountCache.email===u.email ? accountCache.username : "") || "";
+                if (uname) applyUsername(uname);
+                loadAccessInfo(u);
+                enterApp();
                 return;
               }
               decided = true;
