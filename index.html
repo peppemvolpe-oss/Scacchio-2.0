@@ -252,6 +252,9 @@
       .sq .coord.file{bottom:1px;right:3px}
       .sq.light .coord{color:#7a5a20}.sq.dark .coord{color:#f4e3bb}
       .sq.incheck{box-shadow:inset 0 0 0 100px rgba(179,64,42,.5)}
+      .sq.pre-sel{box-shadow:inset 0 0 0 100px rgba(47,90,168,.35), inset 0 0 0 3px var(--blue)}
+      .sq.pre-from{box-shadow:inset 0 0 0 100px rgba(47,90,168,.28), inset 0 0 0 3px var(--blue)}
+      .sq.pre-to{box-shadow:inset 0 0 0 100px rgba(47,90,168,.5), inset 0 0 0 3px var(--blue)}
       .pieces{position:absolute;inset:0;pointer-events:none;z-index:4}
       .piece-el{
         position:absolute;display:grid;place-items:center;line-height:1;
@@ -667,6 +670,7 @@
               <button class="btn" id="btnNewGame" type="button">Nuova partita</button>
               <button class="btn" id="btnAnalysis" type="button">Analisi</button>
               <button class="btn" id="btnSaveGame" type="button">Salva</button>
+              <button class="btn danger" id="btnResignGame" type="button">Abbandona</button>
             </div>
             <div class="moves-card mini">
               <h3>Mosse</h3>
@@ -948,6 +952,17 @@
       </div>
     </div>
 
+    <div class="modal-veil" id="resignVeil">
+      <div class="modal">
+        <h3>Abbandonare la partita?</h3>
+        <p id="resignText" style="font-weight:600;margin:0 0 14px;line-height:1.45">Se abbandoni, la partita finisce e vince l'avversario.</p>
+        <div class="stack">
+          <button class="btn primary block" type="button" id="btnResignYes">Sì, abbandona</button>
+          <button class="btn dark block" type="button" id="btnResignNo">Continua a giocare</button>
+        </div>
+      </div>
+    </div>
+
     <div class="modal-veil" id="settingsVeil">
       <div class="modal">
         <h3>Impostazioni</h3>
@@ -1106,6 +1121,10 @@
     var paused = false;
     var botTimer = null;
     var hintHL = null;
+    var premove = null;
+    var preSelected = null;
+    var preLegalCache = [];
+    var premoveTimer = null;
     var lastMoveInfo = null;
     var gameHistory = [];
     var moveLog = [];
@@ -1742,10 +1761,118 @@
       }
     }
 
+    function premoveColor(){
+      if (typeof online!=="undefined" && online && online.active) return online.color;
+      if (G.mode==="botb") return "b";
+      if (G.mode==="botw") return "w";
+      return null;
+    }
+    function clearPremove(){
+      premove = null; preSelected = null; preLegalCache = [];
+      if (premoveTimer){ clearTimeout(premoveTimer); premoveTimer = null; }
+      if (el.hintLine && el.hintLine.getAttribute("data-pre")==="1"){
+        el.hintLine.classList.remove("show");
+        el.hintLine.removeAttribute("data-pre");
+      }
+    }
+    function showPremoveLine(){
+      if (!premove || !el.hintLine) return;
+      var lbl = labelFor(S, { kind:"move", m:premove.m }, S.turn);
+      el.hintLine.textContent = "Pre-mossa pronta: " + lbl + ". Parte appena tocca a te. Tocca la casella di partenza per annullarla.";
+      el.hintLine.setAttribute("data-pre", "1");
+      el.hintLine.classList.add("show");
+    }
+    function setPremove(m){
+      premove = { m:{ fr:m.fr, fc:m.fc, tr:m.tr, tax:m.tax, promo:m.promo||null } };
+      preSelected = null; preLegalCache = [];
+      showPremoveLine();
+      renderBoard();
+    }
+    function selectPrePiece(r, c, my){
+      preSelected = { r:r, c:c };
+      preLegalCache = pseudoMoves(S, my).filter(function(m){ return m.fr===r && m.fc===c; });
+      renderBoard();
+    }
+    function onSquarePremove(r, c){
+      var my = premoveColor();
+      if (!my) return;
+      var p = S.board[r][c];
+      if (preSelected){
+        var cand = preLegalCache.filter(function(m){ return m.tr===r && m.tax===absX(S, r, c); });
+        if (cand.length){
+          if (cand.length>1 && cand[0].promo){ openPromoPre(cand); return; }
+          setPremove(cand[0]);
+          return;
+        }
+        if (p && p.c===my){ selectPrePiece(r, c, my); return; }
+        preSelected = null; preLegalCache = [];
+        renderBoard();
+        return;
+      }
+      if (premove){
+        var ptc = colFromAbs(S, premove.m.tr, premove.m.tax);
+        if ((r===premove.m.fr && c===premove.m.fc) || (r===premove.m.tr && c===ptc)){
+          clearPremove();
+          toast("Pre-mossa annullata.");
+          renderBoard();
+          return;
+        }
+      }
+      if (p && p.c===my) selectPrePiece(r, c, my);
+    }
+    function openPromoPre(cands){
+      el.promoRow.innerHTML = "";
+      var color = premoveColor();
+      ["q","r","b","n"].forEach(function(t){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.innerHTML = '<span class="piece p' + color + '" style="font-size:2.4rem">' + glyphFor(t, color) + "</span>";
+        b.setAttribute("aria-label", NAMES[t]);
+        b.addEventListener("click", function(){
+          el.promoVeil.classList.remove("open");
+          var m = cands.filter(function(x){ return x.promo===t; })[0];
+          if (m) setPremove(m);
+        });
+        el.promoRow.appendChild(b);
+      });
+      el.promoVeil.classList.add("open");
+    }
+    function schedulePremove(){
+      if (!premove) return;
+      if (!S || S.over){ clearPremove(); return; }
+      if (botTurn() || onlineLocked()) return;
+      showPremoveLine();
+      if (premoveTimer) return;
+      premoveTimer = setTimeout(function(){
+        premoveTimer = null;
+        executePremove();
+      }, 350);
+    }
+    function executePremove(){
+      if (!premove || !S || S.over || paused) return;
+      if (botTurn() || onlineLocked()) return;
+      var pm = premove.m;
+      clearPremove();
+      var legal = legalMoves(S, S.turn);
+      var cand = legal.filter(function(m){ return m.fr===pm.fr && m.fc===pm.fc && m.tr===pm.tr && m.tax===pm.tax; });
+      var match = null;
+      if (pm.promo) match = cand.filter(function(m){ return m.promo===pm.promo; })[0] || null;
+      if (!match) match = cand.filter(function(m){ return m.promo==="q"; })[0] || cand[0] || null;
+      if (!match){
+        toast("Pre-mossa annullata: dopo la mossa dell'avversario non è più possibile.");
+        renderAll();
+        return;
+      }
+      lastMoveInfo = {};
+      lastMoveInfo[match.fr+","+match.fc] = 1;
+      lastMoveInfo[match.tr+","+colFromAbs(S, match.tr, match.tax)] = 1;
+      doPieceMove(match);
+    }
+
     var el = {};
     ["grid","halves","halfTop","halfBot","pieces","stripTop","stripBottom","statusCard","statusTitle","statusMsg","moves",
      "shiftLeft","shiftRight","shiftWhy","shiftTitle","offsetMeter","promoVeil","promoRow","toast",
-     "btnUndo","checkBanner","winBanner","board","hintLine","achToast","pauseVeil","settingsVeil"].forEach(function(id){ el[id]=document.getElementById(id); });
+     "btnUndo","checkBanner","winBanner","board","hintLine","achToast","pauseVeil","settingsVeil","btnResignGame","resignVeil"].forEach(function(id){ el[id]=document.getElementById(id); });
 
     function fmtClock(ms){
       if (ms<0) ms=0;
@@ -1816,6 +1943,11 @@
           var key = r+","+c;
           if (lastKey[key]) btn.classList.add("lastmove");
           if (selected && selected.r===r && selected.c===c) btn.classList.add("selected");
+          if (preSelected && preSelected.r===r && preSelected.c===c) btn.classList.add("pre-sel");
+          if (premove){
+            if (premove.m.fr===r && premove.m.fc===c) btn.classList.add("pre-from");
+            if (premove.m.tr===r && colFromAbs(S, premove.m.tr, premove.m.tax)===c) btn.classList.add("pre-to");
+          }
           if (kingSq && kingSq.r===r && kingSq.c===c) btn.classList.add("incheck");
           if (jumpCells && jumpCells[key]) btn.classList.add("jump");
           if (hintHL){
@@ -1831,6 +1963,15 @@
               var m = legalCache[j];
               if (m.tr===r && m.tax===ax){
                 inner += '<span class="hint' + (m.cap ? " cap" : "") + '"></span>';
+                break;
+              }
+            }
+          }
+          if (preSelected){
+            for (var j2=0;j2<preLegalCache.length;j2++){
+              var pm2 = preLegalCache[j2];
+              if (pm2.tr===r && pm2.tax===ax){
+                inner += '<span class="hint' + (pm2.cap ? " cap" : "") + '"></span>';
                 break;
               }
             }
@@ -1940,8 +2081,8 @@
       else { leftDelta = -G.step; rightDelta = G.step; }
       var rl = shiftBlockReason(S, color, leftDelta);
       var rr = shiftBlockReason(S, color, rightDelta);
-      el.shiftLeft.disabled = !!rl || S.over || botTurn() || paused;
-      el.shiftRight.disabled = !!rr || S.over || botTurn() || paused;
+      el.shiftLeft.disabled = !!rl || S.over || botTurn() || paused || onlineLocked();
+      el.shiftRight.disabled = !!rr || S.over || botTurn() || paused || onlineLocked();
       el.shiftLeft.dataset.delta = leftDelta;
       el.shiftRight.dataset.delta = rightDelta;
       var why = "";
@@ -1962,6 +2103,8 @@
       renderStatus(res);
       renderShiftPanel();
       el.btnUndo.disabled = undoStack.length===0 || paused || (typeof online!=="undefined" && online && online.active);
+      if (el.btnResignGame) el.btnResignGame.disabled = !!S.over;
+      if (S.over && premove) clearPremove();
       renderOnlineBar();
       var isChk = !S.over && inCheck(S, S.turn);
       el.board.classList.remove("is-check");
@@ -1984,10 +2127,13 @@
       if (S.clocks && !S.over && !paused) startClock(); else stopClock();
       maybeBot();
       onlinePush();
+      schedulePremove();
     }
 
     function onSquare(r, c){
-      if (!S || S.over || paused || botTurn() || onlineLocked()) return;
+      if (!S || S.over || paused) return;
+      if (botTurn() || onlineLocked()){ onSquarePremove(r, c); return; }
+      if (premove) clearPremove();
       var p = S.board[r][c];
       if (selected){
         var cand = legalCache.filter(function(m){
@@ -2430,6 +2576,7 @@
     }
     function loadData(data, msg){
       onlineLeave();
+      clearPremove();
       G = data.g; S = data.s; notes = data.n || [];
       gameHistory = (data.h && data.h.length===((data.l||[]).length+1)) ? data.h : [cloneState(S)];
       moveLog = (gameHistory.length>1) ? (data.l || []) : [];
@@ -2492,6 +2639,7 @@
 
     function startGame(){
       onlineLeave();
+      clearPremove();
       G = JSON.parse(JSON.stringify(pending));
       randomPickInfo = null;
       if (G.mode==="botr"){
@@ -2520,6 +2668,7 @@
 
     function resetGame(){
       if (!S){ toast("Nessuna partita da resettare."); return; }
+      clearPremove();
       if (botTimer){ clearTimeout(botTimer); botTimer = null; }
       stopClock();
       S = newState();
@@ -2617,6 +2766,7 @@
       renderAll();
       if (S && S.clocks && !S.over) startClock();
       maybeBot();
+      schedulePremove();
     }
     document.getElementById("btnPauseTop").addEventListener("click", openPause);
     document.getElementById("btnResume").addEventListener("click", closePause);
@@ -2655,17 +2805,62 @@
       void el.board.offsetWidth;
       el.board.classList.remove("noanim");
     });
-    document.getElementById("btnResign").addEventListener("click", function(){
+    function resignLoserColor(){
+      if (typeof online!=="undefined" && online && online.active) return online.color;
+      if (G.mode==="botb") return "b";
+      if (G.mode==="botw") return "w";
+      return S ? S.turn : "w";
+    }
+    var resignFromPause = false;
+    function openResignConfirm(){
+      if (!S || S.over) return;
+      resignFromPause = el.pauseVeil.classList.contains("open");
+      el.pauseVeil.classList.remove("open");
+      paused = true;
+      if (botTimer){ clearTimeout(botTimer); botTimer = null; }
+      stopClock();
+      var loser = resignLoserColor();
+      var txt = document.getElementById("resignText");
+      if (txt){
+        if (typeof online!=="undefined" && online && online.active)
+          txt.textContent = "Abbandoni tu la partita online: la partita finisce subito e vince il tuo avversario.";
+        else if (G.mode==="pvp")
+          txt.textContent = "Il " + (loser==="w" ? "Bianco" : "Nero") + " abbandona: la partita finisce e vince " + (loser==="w" ? "il Nero" : "il Bianco") + ".";
+        else
+          txt.textContent = "Abbandoni tu la partita: la partita finisce subito e vince il Bot.";
+      }
+      el.resignVeil.classList.add("open");
+    }
+    function doResign(){
+      el.resignVeil.classList.remove("open");
       el.pauseVeil.classList.remove("open");
       paused = false;
       if (!S || S.over) return;
+      clearPremove();
+      var loser = resignLoserColor();
+      var winner = opp(loser);
       undoStack.push(cloneState(S));
       S.over = true;
-      S.result = (S.turn==="w" ? "Il Bianco" : "Il Nero") + " abbandona: vince " + (S.turn==="w" ? "il Nero" : "il Bianco") + "!";
-      notes.push((S.turn==="w" ? "Bianco" : "Nero") + " abbandona");
+      S.result = (loser==="w" ? "Il Bianco" : "Il Nero") + " abbandona: vince " + (winner==="w" ? "il Bianco" : "il Nero") + "!";
+      notes.push((loser==="w" ? "Bianco" : "Nero") + " abbandona");
+      if (botTimer){ clearTimeout(botTimer); botTimer = null; }
       stopClock();
       renderAll();
       onlinePush();
+    }
+    document.getElementById("btnResign").addEventListener("click", openResignConfirm);
+    document.getElementById("btnResignGame").addEventListener("click", openResignConfirm);
+    document.getElementById("btnResignYes").addEventListener("click", doResign);
+    document.getElementById("btnResignNo").addEventListener("click", function(){
+      el.resignVeil.classList.remove("open");
+      if (resignFromPause){
+        el.pauseVeil.classList.add("open");
+      } else {
+        paused = false;
+        renderAll();
+        if (S && S.clocks && !S.over) startClock();
+        maybeBot();
+      }
     });
     document.getElementById("btnDraw").addEventListener("click", function(){
       el.pauseVeil.classList.remove("open");
@@ -2682,6 +2877,7 @@
 
     el.btnUndo.addEventListener("click", function(){
       if (!undoStack.length || paused) return;
+      clearPremove();
       if (botTimer){ clearTimeout(botTimer); botTimer = null; }
       var steps = (G.mode!=="pvp" && undoStack.length>1) ? 2 : 1;
       var target = null;
@@ -3331,6 +3527,7 @@
       stopClock();
       renderAll();
       renderOnlineBar();
+      schedulePremove();
     }
     function onlineListen(){
       if (!fb.db || !online.code) return;
@@ -3352,6 +3549,7 @@
     }
     function onlineLeave(){
       chatStop();
+      clearPremove();
       if (online.ref){ try { online.ref.off(); } catch(e){} }
       online.ref = null; online.active = false; online.code = null; online.oppName = ""; online.rev = 0; online.isHost = false; online.hostColor = "w"; online.color = "w";
       renderOnlineBar();
