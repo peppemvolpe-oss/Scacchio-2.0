@@ -466,7 +466,6 @@
                 <div class="auth-field">
                   <label class="auth-lab" for="regEmail">Email</label>
                   <input class="auth-input" id="regEmail" type="email" autocomplete="email" placeholder="nome@esempio.it" />
-                  <p class="admin-hint" id="regAdminHint">Questo è l'indirizzo dell'amministratore: l'account verrà riconosciuto come amministratore.</p>
                 </div>
                 <div class="auth-field">
                   <label class="auth-lab" for="regPassword">Password</label>
@@ -483,7 +482,6 @@
                 <div class="auth-field">
                   <label class="auth-lab" for="loginEmail">Email</label>
                   <input class="auth-input" id="loginEmail" type="email" autocomplete="email" placeholder="nome@esempio.it" />
-                  <p class="admin-hint" id="loginAdminHint">Questo è l'indirizzo dell'amministratore: entrerai come amministratore.</p>
                 </div>
                 <div class="auth-field">
                   <label class="auth-lab" for="loginPassword">Password</label>
@@ -993,7 +991,7 @@
           <button class="privacy-close" type="button" id="btnPrivacyClose" aria-label="Chiudi l'informativa">✕</button>
         </div>
         <div class="privacy-body" id="privacyBody">
-          <p class="priv-updated">SCACCHIO! · Ultimo aggiornamento: 10 dicembre 2026</p>
+          <p class="priv-updated">SCACCHIO! · Ultimo aggiornamento: 12 dicembre 2026</p>
           <p>Questa informativa spiega in modo semplice e completo quali dati usa SCACCHIO!, perché li usa, dove sono conservati e quali diritti hai. Leggila prima di creare un account.</p>
           <h4>1. Chi è il titolare del trattamento</h4>
           <p>Il titolare è <b>peppe — Giuseppe Volpe</b>, creatore e gestore di SCACCHIO!. Per qualsiasi richiesta sui tuoi dati puoi contattarlo su Instagram: <b>@peppefoxx</b>.</p>
@@ -1003,7 +1001,8 @@
             <li><b>Username</b> scelto quando crei l'account.</li>
             <li><b>Nickname e codice giocatore</b> (per esempio #4821), usati nel gioco e mostrati nelle partite, nelle classifiche e nei commenti.</li>
             <li><b>Partite e mosse:</b> dati delle partite, comprese le mosse e lo stato della partita, necessari per giocare dal vivo e per salvare progressi e statistiche.</li>
-            <li><b>Commenti</b> che scrivi nella sezione Commenti del gioco.</li>
+            <li><b>Commenti</b> che scrivi nella sezione Commenti del gioco: se hai un account, il commento online è collegato al tuo UID, così puoi cancellarlo e viene rimosso quando elimini l'account.</li>
+            <li><b>Indice delle tue stanze:</b> per ogni stanza online che crei o raggiungi salviamo nel tuo profilo il codice della stanza, il tuo posto e la data, così alla cancellazione dell'account possiamo trovare e rimuovere le tue stanze senza leggere quelle degli altri.</li>
             <li><b>Messaggi in chat</b> che invii nelle stanze online.</li>
             <li><b>Preferenza sulle novità via email:</b> se hai scelto di riceverle oppure no.</li>
             <li><b>Ultimo accesso e numero di accessi:</b> data e ora dell'ultimo accesso e conteggio di quante volte hai fatto l'accesso con il tuo account.</li>
@@ -1025,7 +1024,7 @@
           <h4>5. Per quanto tempo li conserviamo</h4>
           <ul>
             <li><b>Account e profilo:</b> finché il tuo account resta attivo, cioè finché non lo elimini o non ne chiedi la cancellazione.</li>
-            <li><b>Partite, stanze e messaggi in chat:</b> per il tempo necessario a far svolgere le partite online e a gestire le stanze; vengono rimossi quando elimini l'account, nei limiti indicati al punto 8.</li>
+            <li><b>Partite, stanze e messaggi in chat:</b> per il tempo necessario a far svolgere le partite online e a gestire le stanze; quando elimini l'account vengono rimossi in modo mirato tramite l'indice delle tue stanze, nei limiti indicati al punto 8.</li>
             <li><b>Commenti:</b> finché non li elimini tu o finché non elimini l'account.</li>
             <li><b>Preferenza sulle novità:</b> finché non elimini l'account.</li>
             <li><b>Ultimo accesso e numero di accessi:</b> finché il tuo account resta attivo; vengono eliminati quando elimini l'account.</li>
@@ -1035,7 +1034,7 @@
           <p><b>I tuoi dati non sono venduti e non vengono dati a terzi per pubblicità.</b></p>
           <p>Username, nickname e codice giocatore possono essere visibili agli altri giocatori nelle partite online, nella chat e nei commenti, perché servono a riconoscerti durante il gioco. L'email non viene mostrata agli altri giocatori.</p>
           <h4>7. Se entri come ospite</h4>
-          <p>Da ospite <b>non viene creato nessun account</b> e non ti viene chiesta nessuna email. Nickname, codice giocatore, progressi e commenti restano <b>solo su questo dispositivo</b> e da ospite puoi usare solo la modalità allenamento contro il Bot.</p>
+          <p>Da ospite <b>non viene creato nessun account</b> e non ti viene chiesta nessuna email. Nickname, codice giocatore, progressi e commenti restano <b>solo su questo dispositivo</b>: da ospite i commenti non vengono inviati online e puoi usare solo la modalità allenamento contro il Bot.</p>
           <h4>8. I tuoi diritti</h4>
           <p>In qualsiasi momento puoi:</p>
           <ul>
@@ -1044,7 +1043,7 @@
             <li><b>Uscire dall'account</b> quando vuoi, con «Esci dall'account» nelle Impostazioni.</li>
             <li><b>Cancellare i tuoi dati e il tuo account</b>, come spiegato qui sotto.</li>
           </ul>
-          <p><b>Come cancellare dati e account:</b> vai in <b>Impostazioni → «Elimina i miei dati e il mio account»</b>, leggi l'avviso di conferma e conferma inserendo la tua password. La cancellazione elimina il tuo account Firebase Authentication e i tuoi dati nel database — profilo (<i>users</i> collegato al tuo account), i tuoi commenti e, dove possibile, le tue stanze e i tuoi messaggi in chat — poi esci dall'account e torni alla schermata di accesso. La cancellazione è definitiva e non si può annullare.</p>
+          <p><b>Come cancellare dati e account:</b> vai in <b>Impostazioni → «Elimina i miei dati e il mio account»</b>, leggi l'avviso di conferma e conferma inserendo la tua password. La cancellazione è mirata: usando l'indice delle stanze salvato nel tuo profilo rimuoviamo le stanze create da te, liberiamo il tuo posto nelle altre e cancelliamo i tuoi messaggi in chat; cancelliamo i commenti collegati al tuo UID, il tuo profilo (<i>users</i>) e infine il tuo account Firebase Authentication. Se una parte della cancellazione dei dati non riesce, l'account non viene eliminato e ti viene chiesto di riprovare. Stanze e commenti creati prima dell'introduzione di indice e UID potrebbero non essere raggiungibili dalla cancellazione automatica: in quel caso scrivi al titolare su Instagram <b>@peppefoxx</b> per la pulizia manuale. La cancellazione è definitiva e non si può annullare.</p>
           <p>In alternativa, per vedere, correggere o cancellare i tuoi dati puoi sempre scrivere al titolare su Instagram <b>@peppefoxx</b>.</p>
           <h4>9. Modifiche a questa informativa</h4>
           <p>Se questa informativa cambierà, la versione aggiornata sarà mostrata qui nel gioco, con la nuova data di aggiornamento.</p>
@@ -1064,8 +1063,9 @@
           <ul>
             <li>il tuo account di accesso (email e password) da Firebase Authentication;</li>
             <li>il tuo profilo nel database (username, email, preferenza novità, ultimo accesso e numero di accessi);</li>
-            <li>i tuoi commenti;</li>
-            <li>le tue stanze online e i tuoi messaggi in chat, dove possibile;</li>
+            <li>i tuoi commenti collegati al tuo account;</li>
+            <li>le stanze online presenti nel tuo indice personale: quelle create da te vengono eliminate, nelle altre viene liberato il tuo posto e vengono cancellati i tuoi messaggi in chat;</li>
+            <li>stanze e commenti vecchi, creati prima dell'indice personale, potrebbero richiedere la pulizia manuale del titolare (Instagram @peppefoxx);</li>
             <li>i dati dell'account salvati su questo dispositivo.</li>
           </ul>
           <p><b>La cancellazione non si può annullare</b> e dopo non potrai più accedere con questo account. Per confermare che sei tu, inserisci la tua password.</p>
@@ -3286,7 +3286,7 @@
       var cs = store.get("scacchio.comments");
       if (Array.isArray(cs)) comments = cs.filter(function(cm){
         return cm && typeof cm.n==="string" && typeof cm.t==="string" && typeof cm.d==="number";
-      }).map(function(cm){ return { n:cm.n.slice(0,40), t:cm.t.slice(0,500), d:cm.d }; }).slice(0,200);
+      }).map(function(cm){ var o = { n:cm.n.slice(0,80), t:cm.t.slice(0,500), d:cm.d }; if (typeof cm.k==="string" && cm.k) o.k = cm.k; if (typeof cm.u==="string" && cm.u) o.u = cm.u; return o; }).slice(0,200);
     })();
     function saveComments(){ store.set("scacchio.comments", comments); }
     function renderComments(){
@@ -3309,10 +3309,20 @@
           date.toLocaleDateString("it-IT") + " · " + date.toLocaleTimeString("it-IT", { hour:"2-digit", minute:"2-digit" }) +
           '</span><button class="c-del" type="button" aria-label="Elimina questo commento">✕</button></div><div class="c-text">' + escHtml(cm.t) + "</div>";
         d.querySelector(".c-del").addEventListener("click", function(){
-          comments.splice(idx, 1);
-          saveComments();
-          renderComments();
-          toast("Commento eliminato.");
+          function doneLocal(){
+            comments.splice(idx, 1);
+            saveComments();
+            renderComments();
+            toast("Commento eliminato.");
+          }
+          if (cm.k && typeof isAccount==="function" && isAccount() && (!cm.u || (accountCache && cm.u===accountCache.uid))){
+            fbInit(function(ok){
+              if (!ok || !fb.db || !fb.uid){ toast("Commento non eliminato online: controlla la connessione e riprova."); return; }
+              fb.db.ref("comments/" + cm.k).remove().then(doneLocal).catch(function(){
+                toast("Commento non eliminato online: riprova tra poco.");
+              });
+            });
+          } else doneLocal();
         });
         list.appendChild(d);
       });
@@ -3321,12 +3331,13 @@
       var ta = document.getElementById("commentText");
       var text = ta.value.trim().replace(/\s+\n/g, "\n");
       if (text.length < 2){ toast("Scrivi prima il commento: almeno 2 caratteri."); return; }
-      comments.push({ n:playerFull(), t:text.slice(0,500), d:Date.now() });
+      comments.push({ n:playerFull().slice(0,80), t:text.slice(0,500), d:Date.now() });
       saveComments();
-      fbPushComment(comments[comments.length-1]);
+      var logged = typeof isAccount==="function" && isAccount();
+      if (logged) fbPushComment(comments[comments.length-1]);
       ta.value = "";
       renderComments();
-      toast("Commento salvato.");
+      toast(logged ? "Commento salvato." : "Commento salvato su questo dispositivo: da ospite non viene inviato online.");
     });
     document.getElementById("btnExportComments").addEventListener("click", function(){
       if (!comments.length){ toast("Nessun commento da copiare: scrivine prima uno."); return; }
@@ -3591,6 +3602,7 @@
           guest: null, hostColor: myColor, status: "waiting", rev: 0, ply: 0, ts: Date.now(),
           data: JSON.stringify(serializeGame())
         }).then(function(){
+          indexRoom("rooms", online.code, 0);
           onlineListen();
           chatStart();
           renderAll();
@@ -3629,6 +3641,7 @@
             ? { host: { name: playerFull(), uid: fb.uid || "" }, ts: Date.now() }
             : { guest: { name: playerFull(), uid: fb.uid || "" }, status: "playing", ts: Date.now() };
           return ref.update(claim).then(function(){
+            indexRoom("rooms", code, isHost ? 0 : 1);
             applyRemote(room.data);
             onlineListen();
             chatStart();
@@ -3638,10 +3651,30 @@
         }).catch(function(){ toast("Non riesco a entrare nella stanza: riprova tra poco."); });
       });
     }
+    function indexRoom(node, code, seat){
+      if (!fb.db || !fb.uid || !code) return;
+      try {
+        fb.db.ref("users/" + fb.uid + "/roomIndex/" + node + "_" + code)
+          .set({ node: node, code: code, seat: seat, ts: Date.now() })
+          .catch(function(){ toast("Stanza raggiunta, ma l'indice personale non è stato salvato: rientra nella stanza per riprovare."); });
+      } catch(e){ toast("Stanza raggiunta, ma l'indice personale non è stato salvato: rientra nella stanza per riprovare."); }
+    }
     function fbPushComment(cm){
+      if (typeof isAccount!=="function" || !isAccount()) return;
       fbInit(function(ok){
-        if (!ok || !fb.db) return;
-        try { fb.db.ref("comments").push({ n: cm.n, t: cm.t, d: cm.d }); } catch(e){}
+        if (!ok || !fb.db || !fb.uid){ toast("Commento salvato su questo dispositivo, ma non inviato online: riprova con la connessione attiva."); return; }
+        try {
+          var ref = fb.db.ref("comments").push({ n: String(cm.n || "").slice(0,80), t: String(cm.t || "").slice(0,500), d: cm.d, uid: fb.uid });
+          cm.k = ref.key;
+          cm.u = fb.uid;
+          saveComments();
+          ref.catch(function(){
+            delete cm.k;
+            delete cm.u;
+            saveComments();
+            toast("Commento non inviato online: è rimasto solo su questo dispositivo.");
+          });
+        } catch(e){ toast("Commento non inviato online: è rimasto solo su questo dispositivo."); }
       });
     }
     function loadFbComments(){
@@ -3865,31 +3898,17 @@
     if (!authSession || (authSession.mode!=="account" && authSession.mode!=="guest")) authSession = null;
     var accountCache = store.get("scacchio.account");
     if (!accountCache || typeof accountCache!=="object") accountCache = {};
-    var ADMIN_EMAIL = "peppevolpe@outlook.com";
-    function isAdminEmail(e){
-      return !!e && String(e).trim().toLowerCase()===ADMIN_EMAIL;
-    }
+    var ADMIN_UID = "S4VPd4zjv0hqDstca9mLUFq8it52";
+    function isAdminUid(uid){ return !!uid && uid===ADMIN_UID; }
     function isAdmin(){
       if (!isAccount()) return false;
-      var em = "";
+      var uid = "";
       try {
-        if (window.firebase && firebase.auth){ var u = firebase.auth().currentUser; if (u && u.email) em = u.email; }
+        if (window.firebase && firebase.auth){ var u = firebase.auth().currentUser; if (u && u.uid) uid = u.uid; }
       } catch(e){}
-      if (!em && accountCache && accountCache.email) em = accountCache.email;
-      if (isAdminEmail(em)) return true;
-      return !!(accountCache && accountCache.role==="admin" && isAdminEmail(accountCache.email));
+      if (!uid && accountCache && accountCache.uid) uid = accountCache.uid;
+      return isAdminUid(uid);
     }
-    function syncAdminHint(inputId, hintId){
-      var inp = document.getElementById(inputId);
-      var hint = document.getElementById(hintId);
-      if (!inp || !hint) return;
-      var upd = function(){ hint.classList.toggle("show", isAdminEmail(inp.value)); };
-      inp.addEventListener("input", upd);
-      inp.addEventListener("change", upd);
-      upd();
-    }
-    syncAdminHint("regEmail", "regAdminHint");
-    syncAdminHint("loginEmail", "loginAdminHint");
     function isGuest(){ return !!authSession && authSession.mode==="guest"; }
     function isAccount(){ return !!authSession && authSession.mode==="account"; }
     function formatAccessDate(ts){
@@ -3910,7 +3929,8 @@
         var now = Date.now();
         var data = { lastLoginAt: now, loginCount: count };
         if (user.email) data.email = user.email;
-        if (isAdminEmail(user.email)) data.role = "admin";
+        data.isAdmin = isAdminUid(user.uid);
+        data.role = data.isAdmin ? "admin" : "player";
         if (accountCache.username) data.username = accountCache.username;
         else if (v.username) data.username = v.username;
         if (typeof accountCache.newsletter==="boolean") data.newsletter = accountCache.newsletter;
@@ -4029,12 +4049,14 @@
       if (user){ fb.uid = user.uid; fb.ready = true; }
       if (username) applyUsername(username);
       accountCache = {
+        uid: user && user.uid ? user.uid : (accountCache.uid || ""),
         email: user && user.email ? user.email : (accountCache.email || ""),
         username: username || accountCache.username || "",
         newsletter: typeof newsletter==="boolean" ? newsletter : !!accountCache.newsletter,
         lastLoginAt: accountCache.lastLoginAt || null,
         loginCount: accountCache.loginCount || null,
-        role: isAdminEmail(user && user.email ? user.email : accountCache.email) ? "admin" : ""
+        isAdmin: isAdminUid(user && user.uid),
+        role: isAdminUid(user && user.uid) ? "admin" : "player"
       };
       store.set("scacchio.account", accountCache);
       authSession = { mode:"account" };
@@ -4073,8 +4095,7 @@
         if (user && user.updateProfile) jobs.push(user.updateProfile({ displayName: username }).catch(function(){}));
         var db = profileDb();
         if (user && db){
-          var profData = { username: username, email: email, newsletter: news, createdAt: Date.now() };
-          if (isAdminEmail(email)) profData.role = "admin";
+          var profData = { username: username, email: user.email || email, newsletter: news, createdAt: Date.now(), isAdmin: isAdminUid(user.uid), role: isAdminUid(user.uid) ? "admin" : "player" };
           try { jobs.push(db.ref("users/" + user.uid).set(profData).catch(function(){})); } catch(e2){}
         }
         return Promise.all(jobs).then(function(){ return user; });
@@ -4180,43 +4201,53 @@
     if (btnDeleteCancel) btnDeleteCancel.addEventListener("click", closeDelete);
     if (deleteVeil) deleteVeil.addEventListener("click", function(e){ if (e.target===deleteVeil) closeDelete(); });
 
-    function deleteDbData(uid, myName){
+    function deleteDbData(uid){
       var db = profileDb();
-      if (!db || !uid) return Promise.resolve();
-      var jobs = [];
-      try { jobs.push(db.ref("users/" + uid).remove().catch(function(){})); } catch(e){}
-      try {
-        jobs.push(db.ref("comments").once("value").then(function(snap){
-          var dels = [];
-          snap.forEach(function(ch){
-            var v = ch.val();
-            if (v && v.n===myName) dels.push(ch.ref.remove().catch(function(){}));
+      if (!db || !uid) return Promise.reject(new Error("database-non-disponibile"));
+      function cleanRoom(entry){
+        var node = entry && entry.node, code = entry && entry.code;
+        if ((node!=="rooms" && node!=="mp-rooms" && node!=="classic-rooms") || typeof code!=="string" || !/^[A-Za-z0-9_-]{6}$/.test(code)) return Promise.resolve();
+        return db.ref(node + "/" + code).once("value").then(function(snap){
+          var room = snap.val();
+          if (!room) return null;
+          var isHost = !!((room.host && room.host.uid===uid) || room.hostUid===uid);
+          if (isHost) return db.ref(node + "/" + code).remove();
+          var isGuest = !!(room.guest && room.guest.uid===uid);
+          var mySeats = [];
+          if (room.seats) Object.keys(room.seats).forEach(function(k){
+            var s = room.seats[k];
+            if (s && s.uid===uid) mySeats.push(k);
           });
-          return Promise.all(dels);
-        }).catch(function(){}));
-      } catch(e){}
-      try {
-        jobs.push(db.ref("rooms").once("value").then(function(snap){
-          var dels = [];
-          snap.forEach(function(roomSnap){
-            var room = roomSnap.val();
-            if (!room) return;
-            var key = roomSnap.key;
-            var isHost = !!(room.host && room.host.uid===uid);
-            var isGuestRoom = !!(room.guest && room.guest.uid===uid);
-            if (isHost){ dels.push(db.ref("rooms/" + key).remove().catch(function(){})); return; }
-            if (isGuestRoom) dels.push(db.ref("rooms/" + key + "/guest").remove().catch(function(){}));
-            if (room.chat){
-              Object.keys(room.chat).forEach(function(k){
-                var m = room.chat[k];
-                if (m && m.uid===uid) dels.push(db.ref("rooms/" + key + "/chat/" + k).remove().catch(function(){}));
-              });
-            }
+          if (!isGuest && !mySeats.length) return null;
+          var chain = Promise.resolve();
+          if (room.chat) Object.keys(room.chat).forEach(function(k){
+            var m = room.chat[k];
+            if (m && m.uid===uid) chain = chain.then(function(){ return db.ref(node + "/" + code + "/chat/" + k).remove(); });
           });
-          return Promise.all(dels);
-        }).catch(function(){}));
-      } catch(e){}
-      return Promise.all(jobs);
+          if (isGuest) chain = chain.then(function(){ return db.ref(node + "/" + code + "/guest").remove(); });
+          mySeats.forEach(function(k){
+            chain = chain.then(function(){ return db.ref(node + "/" + code + "/seats/" + k).update({ uid:"", name:"" }); });
+          });
+          return chain;
+        });
+      }
+      return db.ref("users/" + uid + "/roomIndex").once("value").then(function(snap){
+        var entries = [];
+        snap.forEach(function(ch){ entries.push(ch.val()); });
+        var chain = Promise.resolve();
+        entries.forEach(function(entry){
+          chain = chain.then(function(){ return cleanRoom(entry); });
+        });
+        return chain;
+      }).then(function(){
+        return db.ref("comments").orderByChild("uid").equalTo(uid).once("value");
+      }).then(function(snap){
+        var dels = [];
+        snap.forEach(function(ch){ dels.push(ch.ref.remove()); });
+        return Promise.all(dels);
+      }).then(function(){
+        return db.ref("users/" + uid).remove();
+      });
     }
     function clearLocalAccountData(){
       try { onlineLeave(); } catch(e){}
@@ -4257,7 +4288,6 @@
       if (!pass){ authMsg("deleteMsg", "Inserisci la tua password per confermare la cancellazione."); return; }
       var email = user.email || accountCache.email || "";
       var uid = user.uid || fb.uid || "";
-      var myName = playerFull();
       btnDeleteConfirm.disabled = true;
       btnDeleteConfirm.textContent = "Elimino i dati e l'account…";
       authMsg("deleteMsg", "");
@@ -4265,7 +4295,7 @@
       try { cred = firebase.auth.EmailAuthProvider.credential(email, pass); } catch(e){}
       var reauth = cred && user.reauthenticateWithCredential ? user.reauthenticateWithCredential(cred) : Promise.resolve();
       reauth.then(function(){
-        return deleteDbData(uid, myName);
+        return deleteDbData(uid);
       }).then(function(){
         return user.delete();
       }).then(function(){
@@ -4278,7 +4308,8 @@
         btnDeleteConfirm.disabled = false;
         btnDeleteConfirm.textContent = "Sì, elimina definitivamente";
         if (err && (err.code==="auth/wrong-password" || err.code==="auth/invalid-credential")) authMsg("deleteMsg", "Password non corretta: riprova.");
-        else authMsg("deleteMsg", authErrorText(err));
+        else if (err && err.code && String(err.code).indexOf("auth/")===0) authMsg("deleteMsg", authErrorText(err));
+        else authMsg("deleteMsg", "Non sono riuscito a cancellare tutti i dati: l'account non è stato eliminato. Controlla la connessione e riprova.");
       });
     });
 
@@ -4296,14 +4327,11 @@
                 decided = true;
                 if (unsub) unsub();
                 fb.uid = u.uid; fb.ready = true;
-                if (u.email && accountCache.email!==u.email){
-                  accountCache.email = u.email;
-                  accountCache.role = isAdminEmail(u.email) ? "admin" : "";
-                  store.set("scacchio.account", accountCache);
-                } else if (isAdminEmail(u.email) && accountCache.role!=="admin"){
-                  accountCache.role = "admin";
-                  store.set("scacchio.account", accountCache);
-                }
+                accountCache.uid = u.uid;
+                if (u.email) accountCache.email = u.email;
+                accountCache.isAdmin = isAdminUid(u.uid);
+                accountCache.role = accountCache.isAdmin ? "admin" : "player";
+                store.set("scacchio.account", accountCache);
                 var uname = u.displayName || (accountCache.email===u.email ? accountCache.username : "") || "";
                 if (uname) applyUsername(uname);
                 loadAccessInfo(u);
